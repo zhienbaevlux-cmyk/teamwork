@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Article Quest: игра про артикли</title>
+<meta name="claude:search" content="Игра-викторина по английским артиклям a, an, the и нулевому артиклю. В каждом раунде нужно вставить пропущенный артикль в предложение, у игрока три жизни и серия верных ответов даёт бонус. Формат 16:9 как у презентации, яркий минималистичный стиль, похожий на карточки для изучения английского.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=Caveat:wght@600&display=swap">
+<style>
+:root{--bg:#F3EFE6;--card:#FBF9F4;--ink:#141416;--mute:#68635B;--line:#D8D1C3;--red:#D63A28;--blue:#2A44E6;--ok:#1E8E4E;--frame:#0C0C0E;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--card:#212126;--ink:#F3EFE6;--mute:#A9A399;--line:#38383E;--red:#FF6B57;--blue:#8EA0FF;--ok:#4CC27E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141416;--card:#212126;--ink:#F3EFE6;--mute:#A9A399;--line:#38383E;--red:#FF6B57;--blue:#8EA0FF;--ok:#4CC27E;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{position:relative;background:var(--frame);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:32px;line-height:1.35}
+h1,.sg{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);overflow:hidden;transform-origin:center;padding:72px 120px;display:flex;flex-direction:column}
+.mute{color:var(--mute)}
+.ghost{position:absolute;right:-60px;bottom:-300px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:1000px;line-height:1;color:rgba(42,68,230,.12)}
+.home{position:relative;flex:1;display:grid;grid-template-columns:1.15fr 1fr;gap:96px;align-items:center}
+h1{font-size:210px;line-height:.92;margin:0 0 28px;letter-spacing:-.02em}
+.sub{font-size:48px;color:var(--mute);margin:0;line-height:1.25}
+.legend{display:flex;gap:20px;margin-top:48px}
+.chip{padding:12px 36px;border-radius:999px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:48px;border:5px solid currentColor}
+.rules{margin:0 0 48px;padding:0;list-style:none;display:grid;gap:20px}
+.rules li{padding:26px 36px;background:var(--card);border:3px solid var(--line);border-radius:28px;font-size:36px}
+.btn{display:block;width:100%;padding:34px;border:0;border-radius:28px;background:var(--ink);color:var(--bg);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:48px;cursor:pointer}
+.btn:focus-visible,.opt:focus-visible{outline:6px solid var(--blue);outline-offset:4px}
+.rec{text-align:center;margin:28px 0 0;font-size:34px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:40px;font-weight:600}
+.hearts{font-size:56px;color:var(--red);letter-spacing:8px}
+.hearts .lost{color:var(--line)}
+.bar{height:14px;background:var(--line);border-radius:14px;margin:28px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:14px;transition:width .3s}
+.sent{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+.sent>div{font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:108px;line-height:1.5}
+.blank{display:inline-block;min-width:190px;text-align:center;border-bottom:10px dashed var(--mute);margin:0 12px;line-height:1.1;padding:0 10px}
+.blank.done{border-bottom-style:solid}
+.fix{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;line-height:1;margin:0 12px}
+.fix .new{font-family:'Caveat',cursive;font-size:140px;animation:rise .5s both}
+.fix .old{text-decoration:line-through;text-decoration-thickness:9px;text-decoration-color:var(--red);color:var(--mute)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.fbwrap{height:200px;display:flex;align-items:center;justify-content:center}
+.hint{font-size:34px;margin:0}
+.fb{width:100%;display:flex;align-items:center;gap:48px;padding:28px 40px;border-radius:32px;background:var(--card);border:4px solid var(--line)}
+.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--red)}
+.fb .tx{flex:1}
+.fb b{font-family:'Space Grotesk',sans-serif;font-size:44px}
+.fb p{margin:6px 0 0;font-size:32px;color:var(--mute)}
+.fb .btn{width:420px;flex:none;padding:28px;font-size:40px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.opt{height:190px;border-radius:36px;border:5px solid var(--c);background:var(--card);color:var(--c);font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:100px;cursor:pointer}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--c);color:var(--bg)}
+.opt.dim{opacity:.35}
+.rank{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:96px;line-height:1;margin:0}
+.big{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:300px;line-height:1;margin:16px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 40px}
+.stats div{padding:28px 32px;background:var(--card);border:3px solid var(--line);border-radius:28px;font-size:30px}
+.stats b{display:block;font-family:'Space Grotesk',sans-serif;font-size:64px}
+@media (prefers-reduced-motion:reduce){.fix .new{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+var Q=[
+["I saw _ dog in the park.","a","Первое упоминание, слово dog начинается с согласного звука."],
+["She eats _ apple every day.","an","Apple начинается с гласного звука."],
+["_ sun rises in the east.","the","Солнце одно в своём роде."],
+["I like _ music.","∅","Music неисчисляемое, говорим о музыке в общем."],
+["He is _ honest man.","an","Буква h не читается, слово начинается со звука [ɒ]."],
+["I bought a car. _ car is red.","the","Машину уже упоминали, она известна обоим."],
+["I live in _ Paris.","∅","Перед названиями городов артикль не нужен."],
+["She goes to _ university.","a","University начинается со звука [juː], то есть с согласного."],
+["This is _ best pizza ever.","the","Превосходная степень всегда с the."],
+["We have _ breakfast at eight.","∅","Перед названиями приёмов пищи артикля нет."],
+["Can you open _ window, please?","the","Оба понимают, какое именно окно."],
+["My brother is _ doctor.","a","Профессия: один из врачей, поэтому a."],
+["She speaks _ English very well.","∅","Перед названиями языков артикля нет."],
+["I need _ hour to finish.","an","Hour начинается с гласного звука [aʊ]."],
+["_ Moon goes around the Earth.","the","Луна единственная, поэтому the."],
+["Dogs are _ loyal animals.","∅","Множественное число в общем смысле без артикля."]
+];
+var OPTS=["a","an","the","∅"],ROUNDS=12,LIVES=3;
+var S={},app=document.getElementById("stage");
+function col(x){return x==="the"?"var(--blue)":x==="∅"?"var(--ink)":"var(--red)"}
+function best(){try{return +localStorage.getItem("article-quest-best")||0}catch(e){return 0}}
+function saveBest(v){try{localStorage.setItem("article-quest-best",String(v))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){S={list:shuffle(Q).slice(0,ROUNDS),i:0,lives:LIVES,score:0,streak:0,hits:0,picked:null};play()}
+function fit(){var s=Math.min(document.body.clientWidth/1920,document.body.clientHeight/1080);app.style.transform="translate(-50%,-50%) scale("+s+")"}
+function home(){
+app.innerHTML='<div class="ghost">the</div><div class="home"><div><h1>Article Quest</h1><p class="sub">Вставь пропущенный артикль в предложение.</p>'+
+'<div class="legend"><span class="chip" style="color:var(--red)">a/an</span><span class="chip" style="color:var(--blue)">the</span><span class="chip" style="color:var(--ink)">∅</span></div></div>'+
+'<div><ul class="rules"><li>12 предложений и 3 жизни</li><li>Серия верных ответов даёт бонусные очки</li><li>После каждого ответа показываю правило</li></ul>'+
+'<button class="btn" id="go">Играть</button><p class="mute rec">Рекорд: '+best()+'</p></div></div>';
+var g=document.getElementById("go");g.onclick=start;g.focus()}
+function sentence(q,state){
+var p=q[0].split("_"),cap=p[0]==="",ans=q[1];
+var sh=function(s){return cap?s.charAt(0).toUpperCase()+s.slice(1):s},mid;
+if(!state)mid='<span class="blank">&nbsp;</span>';
+else if(state.ok)mid='<span class="blank done" style="color:'+col(ans)+'">'+sh(ans)+'</span>';
+else mid='<span class="fix"><span class="new" style="color:var(--ok)">'+sh(ans)+'</span><span class="old">'+sh(state.pick)+'</span></span>';
+return p[0]+mid+p[1]}
+function play(){
+var q=S.list[S.i],h="";
+for(var k=0;k<LIVES;k++)h+=k<S.lives?"♥":'<span class="lost">♥</span>';
+app.innerHTML='<div class="top"><span>'+(S.i+1)+' из '+ROUNDS+'</span><span class="hearts" aria-label="Жизни: '+S.lives+'">'+h+'</span><span>'+S.score+' очков</span></div>'+
+'<div class="bar"><i style="width:'+(S.i/ROUNDS*100)+'%"></i></div>'+
+'<div class="sent"><div id="sent">'+sentence(q,null)+'</div></div><div class="fbwrap" id="fb"><p class="mute hint">Выбери артикль. Клавиши 1–4 тоже работают.</p></div><div class="opts" id="opts"></div>';
+var o=document.getElementById("opts");
+OPTS.forEach(function(x){var b=document.createElement("button");b.className="opt";b.textContent=x;b.style.setProperty("--c",col(x));b.onclick=function(){pick(x)};o.appendChild(b)})}
+function pick(x){
+var q=S.list[S.i],ok=x===q[1],pts=0;
+if(ok){S.streak++;S.hits++;pts=10+Math.min(S.streak-1,4)*5;S.score+=pts}else{S.streak=0;S.lives--}
+document.getElementById("sent").innerHTML=sentence(q,{ok:ok,pick:x});
+document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;if(b.textContent===q[1])b.classList.add("right");else if(b.textContent!==x)b.classList.add("dim")});
+var last=S.lives===0||S.i===ROUNDS-1;
+var msg=ok?'Верно! +'+pts+(S.streak>1?' (серия '+S.streak+')':''):'Не совсем. Правильно: '+q[1];
+document.getElementById("fb").innerHTML='<div class="fb '+(ok?"good":"bad")+'"><div class="tx"><b>'+msg+'</b><p>'+q[2]+'</p></div><button class="btn" id="nx">'+(last?"Результат":"Дальше")+'</button></div>';
+var n=document.getElementById("nx");n.focus();
+n.onclick=function(){if(last)finish();else{S.i++;play()}}}
+function finish(){
+var r=S.hits/ROUNDS,rank=r>=.9?"Article Master":r>=.65?"Pro":r>=.4?"Student":"Beginner";
+var tip=r>=.9?"Артикли тебе подчиняются.":r>=.65?"Уже уверенно, осталось добить мелочи.":r>=.4?"Хорошая база, повтори правила a/an и the.":"Начало положено. Сыграй ещё раз, правила помогут.";
+var old=best(),isBest=S.score>old;if(isBest)saveBest(S.score);
+app.innerHTML='<div class="ghost">the</div><div class="home"><div><p class="sub">Твой уровень</p><p class="rank">'+rank+'</p><div class="big">'+S.score+'</div><p class="sub">очков'+(isBest?' · новый рекорд!':'')+'</p></div>'+
+'<div><div class="stats"><div><b>'+S.hits+' из '+ROUNDS+'</b>верных ответов</div><div><b>'+Math.max(old,S.score)+'</b>рекорд</div></div><p class="sub" style="margin-bottom:40px">'+tip+'</p><button class="btn" id="again">Играть снова</button></div></div>';
+var a=document.getElementById("again");a.onclick=start;a.focus()}
+addEventListener("resize",fit);
+document.addEventListener("keydown",function(e){var n=+e.key;if(n>=1&&n<=4){var b=document.querySelectorAll(".opt")[n-1];if(b&&!b.disabled)b.click()}});
+fit();home();
+</script>
+</body>
+</html>
